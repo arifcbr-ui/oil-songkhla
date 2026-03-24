@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oil Songkhla Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Prompt',sans-serif;background:#f2f4f8;color:#1f2937}
+header{background:linear-gradient(135deg,#ff7a00,#ff9a3c);color:#fff;padding:22px;text-align:center;font-size:24px;font-weight:600}
+.container{max-width:900px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border-radius:16px;padding:14px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.06)}
+.stat h2{margin:6px 0;font-size:28px;color:#ff7a00}
+.controls{background:#fff;border-radius:16px;padding:14px;margin-bottom:16px;box-shadow:0 4px 10px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:10px}
+select,button{padding:12px;border-radius:12px;border:1px solid #e5e7eb;font-family:'Prompt',sans-serif;font-size:14px}
+button{background:#ff7a00;color:#fff;border:none;font-weight:600}
+.map{height:220px;background:linear-gradient(45deg,#dbeafe,#e0f2fe);border-radius:16px;margin-bottom:16px;display:flex;align-items:center;justify-content:center;color:#0c4a6e;font-weight:600}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 10px rgba(0,0,0,.06)}
+.station{font-size:18px;font-weight:600;margin-bottom:8px}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{padding:6px 10px;border-radius:999px;font-size:12px;color:#fff}
+.diesel{background:#1d4ed8}.g91{background:#16a34a}.g95{background:#ea580c}.e20{background:#65a30d}
+.footer{text-align:center;font-size:12px;color:#6b7280;margin:24px 0}
+.admin{background:#fff3e0;border:1px dashed #ffb74d;padding:12px;border-radius:12px;margin-top:18px;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>Oil Songkhla (Pro System)</header>
+
+<div class="container">
+
+<div class="grid">
+<div class="stat"><div>สถานีทั้งหมด</div><h2 id="totalStations">0</h2></div>
+<div class="stat"><div>ดีเซล</div><h2 id="countDiesel">0</h2></div>
+<div class="stat"><div>G91</div><h2 id="countG91">0</h2></div>
+<div class="stat"><div>G95 / E20</div><h2 id="countGasohol">0</h2></div>
+</div>
+
+<div class="controls">
+<select id="stationSelect"><option value="">เลือกสถานีบริการทั้งหมด</option></select>
+<select id="fuelFilter">
+<option value="">กรองประเภทน้ำมันทั้งหมด</option>
+<option value="diesel">ดีเซล</option>
+<option value="g91">G91</option>
+<option value="g95">G95</option>
+<option value="e20">E20</option>
+</select>
+<button onclick="updateStatus()">อัปเดตสถานะน้ำมัน</button>
+</div>
+
+<div class="map">แผนที่สถานีบริการ (ตัวอย่างแสดงผล)</div>
+
+<div id="stationList"></div>
+
+<div class="admin">
+<b>โหมดผู้ดูแลระบบ (ตัวอย่าง)</b><br>
+ระบบจริงสามารถเพิ่ม:<br>
+• สมาชิกช่วยรายงานสถานะน้ำมัน<br>
+• บันทึกเวลาการอัปเดตล่าสุด<br>
+• แสดงปั๊มใกล้ตัวผู้ใช้<br>
+• เชื่อม Google Maps นำทาง<br>
+• จัดการข้อมูลผ่านแอดมิน
+</div>
+
+<div class="footer">พื้นที่รายงาน: สงขลา • สิงหนคร</div>
+
+</div>
+
+<script>
+const stations=[
+{name:"PTT สิงหนคร",fuels:["diesel","g95"]},
+{name:"Bangchak สิงหนคร",fuels:["diesel","g91","e20"]},
+{name:"Shell สงขลา",fuels:["g95","g91"]},
+{name:"PT สงขลา",fuels:["diesel","g91"]},
+{name:"Esso สิงหนคร",fuels:["diesel","g95","e20"]},
+{name:"Caltex สงขลา",fuels:["g91","g95"]}
+];
+
+function badge(t){
+const m={diesel:["ดีเซล","diesel"],g91:["G91","g91"],g95:["G95","g95"],e20:["E20","e20"]};
+return `<span class="badge ${m[t][1]}">${m[t][0]}</span>`
+}
+
+function populate(){
+const sel=document.getElementById('stationSelect');
+stations.forEach(s=>{
+let o=document.createElement('option');
+o.value=s.name;o.textContent=s.name;sel.appendChild(o);
+});
+}
+
+function render(){
+const list=document.getElementById('stationList');
+const sSel=document.getElementById('stationSelect').value;
+const fSel=document.getElementById('fuelFilter').value;
+list.innerHTML='';
+let filtered=stations.filter(s=>(!sSel||s.name===sSel)&&(!fSel||s.fuels.includes(fSel)));
+filtered.forEach(s=>{
+let d=document.createElement('div');d.className='card';
+d.innerHTML=`<div class='station'>${s.name}</div><div class='badges'>${s.fuels.map(badge).join('')}</div>`;
+list.appendChild(d);
+});
+}
+
+function stats(){
+document.getElementById('totalStations').textContent=stations.length;
+document.getElementById('countDiesel').textContent=stations.filter(s=>s.fuels.includes('diesel')).length;
+document.getElementById('countG91').textContent=stations.filter(s=>s.fuels.includes('g91')).length;
+document.getElementById('countGasohol').textContent=stations.filter(s=>s.fuels.includes('g95')||s.fuels.includes('e20')).length;
+}
+
+function updateStatus(){alert('ระบบออนไลน์กำลังพัฒนา จะเปิดให้ประชาชนรายงานได้เร็ว ๆ นี้')}
+
+document.getElementById('stationSelect').addEventListener('change',render);
+document.getElementById('fuelFilter').addEventListener('change',render);
+
+populate();stats();render();
+</script>
+
+</body>
+</html>
